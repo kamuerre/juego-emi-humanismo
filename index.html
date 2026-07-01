@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío Época: Humanismo y Reforma</title>
+    <style>
+        :root {
+            --primary: #6b21a8; /* Violeta */
+            --secondary: #ea580c; /* Naranja */
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --success: #16a34a;
+            --error: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            max-width: 650px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-box {
+            margin-bottom: 25px;
+        }
+
+        .question-tag {
+            display: inline-block;
+            background-color: #f1f5f9;
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: var(--card-bg);
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px 20px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background-color: #fdf4ff;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-btn.correct {
+            background-color: #f0fdf4;
+            border-color: var(--success);
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .option-btn.wrong {
+            background-color: #fef2f2;
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #eff6ff;
+            border-left: 5px solid #3b82f6;
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            width: 100%;
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            transition: background 0.2s;
+        }
+
+        .next-btn:hover {
+            background-color: #c2410c;
+        }
+
+        .results-box {
+            text-align: center;
+            display: none;
+        }
+
+        .results-box h2 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .score {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .restart-btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Trivia de Historia</h1>
+        <p>Humanismo y Reforma Religiosa</p>
+    </header>
+
+    <div class="container">
+        <div id="quiz-screen">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            
+            <div class="question-box">
+                <span class="question-tag" id="question-source">Autor</span>
+                <div class="question-text" id="question-text">Cargando pregunta...</div>
+            </div>
+
+            <div class="options-list" id="options-container">
+                </div>
+
+            <div class="feedback-box" id="feedback">
+                <strong>Explicación:</strong> <span id="feedback-text"></span>
+            </div>
+
+            <button class="next-btn" id="next-btn">Siguiente Pregunta</button>
+        </div>
+
+        <div id="results-screen" class="results-box">
+            <h2>¡Trivia Completada!</h2>
+            <p>Tu puntuación final es:</p>
+            <div class="score" id="score-text">0 / 0</div>
+            <p id="final-message" style="margin-bottom: 25px; line-height: 1.5;"></p>
+            <button class="restart-btn" onclick="resetQuiz()">Jugar de Nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        // Banco de preguntas basado estrictamente en el material provisto
+        const questions = [
+            {
+                source: "Eje Conceptual (Imagen)",
+                question: "¿Cuál es la principal diferencia entre el pensamiento medieval y el pensamiento humanista según el ideal de vida?",
+                options: [
+                    "El Medioevo era ateo y el Humanismo creó las religiones actuales.",
+                    "El Medioevo se centraba en Dios (teocéntrico), mientras que el Humanismo consideraba al ser humano como centro y medida de todas las cosas (antropocéntrico).",
+                    "Los humanistas rechazaban totalmente la imagen de Dios y la biblia.",
+                    "El Medioevo defendía la experimentación y el Humanismo las verdades absolutas."
+                ],
+                answer: 1,
+                feedback: "Los humanistas pasaron de una visión teocéntrica medieval a una antropocéntrica, aunque no eran ateos: valoraban al hombre como imagen y semejanza de Dios."
+            },
+            {
+                source: "Tomás Moro (Utopía)",
+                question: "Según el fragmento de Utopía, ¿cuántas horas al día necesitan trabajar los ciudadanos de esa sociedad ideal para cubrir sus necesidades?",
+                options: [
+                    "Doce horas diarias.",
+                    "Ocho horas diarias.",
+                    "Seis horas diarias.",
+                    "No trabajan, viven del trabajo de otras naciones."
+                ],
+                answer: 2,
+                feedback: "Tomás Moro escribe que a los Utópicos les basta trabajar seis horas diarias porque en su sociedad no hay clases ociosas (como los nobles o los ejércitos de servidores) consumiendo recursos sin producir."
+            },
+            {
+                source: "Pico della Mirandola",
+                question: "En la 'Oración acerca de la dignidad del hombre', ¿qué don especial le otorga Dios al ser humano que lo diferencia de las otras criaturas?",
+                options: [
+                    "El libre albedrío para moldearse y esculpirse en la forma que prefiera.",
+                    "Un lugar fijo y determinado en el cielo.",
+                    "Leyes rígidas e inmutables que restringen sus movimientos.",
+                    "La inmortalidad del cuerpo físico en la Tierra."
+                ],
+                answer: 0,
+                feedback: "Dios le dice a Adán que no le ha dado un lugar ni características fijas para que, por su propia decisión y consejo (su libre arbitrio), sea el soberano artífice de sí mismo."
+            },
+            {
+                source: "François Rabelais (Pantagruel)",
+                question: "En los consejos de Gargantúa a su hijo Pantagruel, ¿cómo le aconseja alcanzar el perfecto conocimiento del hombre (microcosmos)?",
+                options: [
+                    "Olvidando por completo las leyes de la Astronomía.",
+                    "Estudiando únicamente los textos de Cicerón.",
+                    "A través de frecuentes análisis minuciosos y del conocimiento de la naturaleza.",
+                    "Viajando y conquistando nuevos reinos militares."
+                ],
+                answer: 2,
+                feedback: "Rabelais promueve el estudio minucioso de la naturaleza (peces, aves, árboles, metales) combinado con el análisis detallado para llegar al conocimiento del ser humano."
+            },
+            {
+                source: "Erasmo de Rotterdam (Elogio de la locura)",
+                question: "¿Qué crítica le hace Erasmo a los cristianos de su época respecto al culto a la Virgen María?",
+                options: [
+                    "Critica que no le enciendan suficientes velas en las iglesias.",
+                    "Critica que le prenden velas al mediodía (cuando no hace falta), pero muy pocos se esfuerzan en imitar su castidad, modestia y amor divino.",
+                    "Dice que los cristianos adoran más a Jesucristo que a la Virgen.",
+                    "Exige que se eliminen todas las iglesias y sermones públicos."
+                ],
+                answer: 1,
+                feedback: "Erasmo señala que el culto verdadero no consiste en ceremonias superficiales o prender velas, sino en imitar activamente las virtudes de los santos."
+            },
+            {
+                source: "Nicolás Maquiavelo (El príncipe)",
+                question: "Según Maquiavelo, si un príncipe quiere mantenerse en el poder, ¿qué debe aprender?",
+                options: [
+                    "A ser siempre bueno y compasivo, sin importar las circunstancias.",
+                    "A apartarse de la realidad efectiva y perseguir las utopías imaginadas.",
+                    "A aprender a no ser bueno, y a practicar la bondad o no según la necesidad del Estado.",
+                    "A delegar todas sus decisiones militares en la nobleza ociosa."
+                ],
+                answer: 2,
+                feedback: "Maquiavelo argumenta con realismo político que un hombre que quiera ser bueno en todas partes se perderá entre tantos que no lo son. El príncipe debe ser pragmático."
+            },
+            {
+                source: "Martín Lutero (95 Tesis)",
+                question: "¿Cuál es la postura de Lutero frente a la venta de indulgencias por parte de la Iglesia?",
+                options: [
+                    "Las defiende porque sirven para financiar la Basílica de San Pedro.",
+                    "Afirma que cualquiera que compre una carta de indulgencia tiene el cielo asegurado.",
+                    "Sostiene que son 'redes' para pescar riquezas y que cualquier cristiano arrepentido ya tiene derecho al perdón sin necesidad de ellas.",
+                    "Dice que son más importantes que ayudar al pobre o escuchar la palabra de Dios."
+                ],
+                answer: 2,
+                feedback: "En sus tesis 36 y 63, Lutero denuncia que las indulgencias son herramientas de recaudación económica y que la verdadera remisión viene del arrepentimiento sincero."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const sourceTag = document.getElementById('question-source');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackBox = document.getElementById('feedback');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress');
+        const scoreText = document.getElementById('score-text');
+        const finalMessage = document.getElementById('final-message');
+
+        function loadQuestion() {
+            resetState();
+            let currentQuestion = questions[currentQuestionIndex];
+            
+            // Actualizar barra de progreso
+            let progressPercentage = (currentQuestionIndex / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            sourceTag.innerText = currentQuestion.source;
+            questionText.innerText = currentQuestion.question;
+
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => selectOption(button, index));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextBtn.style.display = 'none';
+            feedbackBox.style.display = 'none';
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        function selectOption(selectedBtn, index) {
+            const correctAnswer = questions[currentQuestionIndex].answer;
+            const allButtons = optionsContainer.querySelectorAll('.option-btn');
+
+            // Deshabilitar todos los botones para que no cambie la respuesta
+            allButtons.forEach(btn => btn.disabled = true);
+
+            if (index === correctAnswer) {
+                selectedBtn.classList.add('correct');
+                score++;
+            } else {
+                selectedBtn.classList.add('wrong');
+                // Mostrar cuál era la correcta
+                allButtons[correctAnswer].classList.add('correct');
+            }
+
+            // Mostrar retroalimentación pedagógica
+            feedbackText.innerText = questions[currentQuestionIndex].feedback;
+            feedbackBox.style.display = 'block';
+            nextBtn.style.display = 'block';
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        function showResults() {
+            progressBar.style.width = '100%';
+            quizScreen.style.display = 'none';
+            resultsScreen.style.display = 'block';
+            scoreText.innerText = `${score} de ${questions.length}`;
+
+            // Mensajes motivacionales personalizados según el puntaje
+            if (score === questions.length) {
+                finalMessage.innerHTML = "¡Excelente! Nivel: <strong>Erudito del Renacimiento</strong>. Dominás a la perfección los textos y las críticas de la época.";
+            } else if (score >= 4) {
+                finalMessage.innerHTML = "¡Muy bien! Nivel: <strong>Humanista en potencia</strong>. Tenés claros los conceptos clave, dale una última leída a los textos que fallaste.";
+            } else {
+                finalMessage.innerHTML = "¡Buen intento! Nivel: <strong>Pensador Medieval</strong>. Te sugiero repasar las diferencias entre el control de la iglesia (Lutero/Erasmo) y las ideas del libre albedrío.";
+            }
+        }
+
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizScreen.style.display = 'block';
+            resultsScreen.style.display = 'none';
+            loadQuestion();
+        }
+
+        // Inicializar el juego al cargar la página
+        loadQuestion();
+    </script>
+</body>
+</html>
